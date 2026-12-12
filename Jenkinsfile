@@ -12,7 +12,7 @@ properties([
     durabilityHint('PERFORMANCE_OPTIMIZED'),
     // Only one build running at a time, stop prior build if new build starts
     disableConcurrentBuilds(abortPrevious: true),
-    pipelineTriggers([cron('H H/8 * * *')]), // Run once every 8 hours (three times a day)
+    pipelineTriggers([cron('@daily')]), // Run daily
 ])
 
 node('maven-25-windows') {
