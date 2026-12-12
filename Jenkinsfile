@@ -2,7 +2,7 @@
 
 /*
  * Making sure that we can follow the steps necessary to install the latest
- * release for Debian/Ubuntu machine.
+ * MSI for Windows.
  */
 
 properties([
@@ -15,43 +15,10 @@ properties([
     pipelineTriggers([cron('H H/8 * * *')]), // Run once every 8 hours (three times a day)
 ])
 
-// Define processors
-def Processors = [ "s390xdocker", "docker" ] // "arm64docker", "ppc64ledocker", excluded because test machine cannot download the jenkins package
-
-// Generate a parallel step for each label in labels
-def generateParallelSteps(labels) {
-    def parallelNodes = [:]
-    for (unboundLabel in labels) {
-        def label = unboundLabel // Bind label before the closure
-        parallelNodes[label] = {
-            node(label) {
-                timestamps {
-                    docker.image('debian').inside('-u 0:0') {
-                        stage('Prepare Container') {
-                            sh 'apt-get update -q -y && apt-get install -q -y --allow-change-held-packages curl ca-certificates apt-transport-https'
-                        }
-
-                        stage('Add the apt key') {
-                            sh 'curl -fsSL https://pkg.jenkins.io/debian/jenkins.io-2026.key | tee /usr/share/keyrings/jenkins-keyring.asc > /dev/null'
-                        }
-
-                        stage('Install Jenkins from apt') {
-                            sh  '''
-                                echo deb [signed-by=/usr/share/keyrings/jenkins-keyring.asc] https://pkg.jenkins.io/debian binary/ | tee /etc/apt/sources.list.d/jenkins.list > /dev/null
-                                apt-get update && apt-get install -qy jenkins
-                                '''
-                        }
-                    }
-                }
-            }
+node('windows-2025') {
+    timestamps {
+        stage('Install the MSI file') {
+            bat 'install-msi.bat'
         }
-    }  
-    return parallelNodes
-}
-
-
-timeout(unit: 'MINUTES', time:29) {
-       stage("Processor") {
-               parallel generateParallelSteps(Processors)
-        }
+    }
 }
