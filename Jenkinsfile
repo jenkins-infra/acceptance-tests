@@ -15,7 +15,7 @@ properties([
     pipelineTriggers([cron('H H/8 * * *')]), // Run once every 8 hours (three times a day)
 ])
 
-node('windows-2025') {
+node('maven-25-windows') {
     timestamps {
         stage('Install the MSI file') {
             bat 'install-msi.bat'
