@@ -17,7 +17,7 @@ properties([
 
 node('maven-25-windows') {
     timestamps {
-        stage('Install the MSI file') {
+        stage('Install MSI') {
             checkout scm
             bat 'install-msi.bat'
         }
